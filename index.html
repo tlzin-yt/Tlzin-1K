@@ -476,7 +476,12 @@
 
                 <div>
                     <label class="block text-white/70 mb-1 font-medium">Música de Fundo (Link do YouTube ou arquivo .mp3)</label>
-                    <input id="input-music" type="text" placeholder="https://www.youtube.com/watch?v=M5xpYPeaxI8" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
+                    <input id="input-music" type="text" placeholder="https://www.youtube.com/watch?v=bCNLsi8MwsI" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
+                    <label class="mt-2 flex items-center justify-center gap-2 w-full bg-white/[0.04] hover:bg-white/[0.08] border border-dashed border-white/15 rounded-lg px-3 py-2 text-white/80 cursor-pointer transition">
+                        <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                        <span>Ou selecionar arquivo .mp3 do seu aparelho (100% sem anúncios)</span>
+                        <input id="input-music-file" type="file" accept="audio/*" onchange="handleLocalAudioUpload(event)" class="hidden">
+                    </label>
                 </div>
 
                 <div>
@@ -519,8 +524,8 @@
             instagram: "https://instagram.com",
             tiktok: "https://tiktok.com",
             youtube: "",
-            // Set Buzeira 3.0 completo (Love Funk - 12:37) tocando de fundo invisível
-            bgMusicUrl: "https://www.youtube.com/watch?v=M5xpYPeaxI8",
+            // Versão completa (12:34) sem anúncios ou caminho direto como "musica.mp3"
+            bgMusicUrl: "https://www.youtube.com/watch?v=bCNLsi8MwsI",
             customBgUrl: "" // Se colocar uma URL de imagem/gif aqui, substitui a Katana
         };
 
@@ -530,8 +535,9 @@
         let ytPlayer = null;
         let ytApiReady = false;
         let pendingPlay = false;
+        let localObjectAudioUrl = null;
 
-        // Carrega a API oficial do YouTube IFrame para tocar áudio completo em loop invisível
+        // Carrega API do YouTube IFrame de forma assíncrona
         (function loadYouTubeAPI() {
             const tag = document.createElement("script");
             tag.src = "https://www.youtube.com/iframe_api";
@@ -539,69 +545,93 @@
             firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
         })();
 
+        // Callback global exigido pela API do YouTube
+        window.onYouTubeIframeAPIReady = function () {
+            ytApiReady = true;
+            setupBackgroundMusic(profileData.bgMusicUrl, pendingPlay);
+        };
+
+        // Extrai ID do vídeo do YouTube de vários formatos de URL
         function extractYouTubeId(url) {
-            if (!url) return null;
+            if (!url || typeof url !== "string") return null;
             const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
             const match = url.match(regExp);
             return match ? match[1] : null;
         }
 
-        window.onYouTubeIframeAPIReady = function () {
-            ytApiReady = true;
-            initBackgroundMusicPlayer();
-        };
+        // Configura o player de música de fundo (YouTube invisível ou arquivo MP3/Audio direto)
+        function setupBackgroundMusic(musicUrl, autoPlayNow) {
+            const customAudio = document.getElementById("custom-audio");
+            const ytId = extractYouTubeId(musicUrl);
 
-        function initBackgroundMusicPlayer() {
-            const videoId = extractYouTubeId(profileData.bgMusicUrl);
-            if (!videoId || !ytApiReady) return;
+            if (ytId) {
+                // Pausa áudio HTML5 caso estivesse ativo
+                customAudio.pause();
+                customAudio.removeAttribute("src");
 
-            if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
-                ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
-                if (!hasEntered) ytPlayer.pauseVideo();
-                return;
-            }
+                if (!ytApiReady) {
+                    pendingPlay = autoPlayNow;
+                    return;
+                }
 
-            ytPlayer = new YT.Player("yt-bg-player", {
-                height: "1",
-                width: "1",
-                videoId: videoId,
-                playerVars: {
-                    autoplay: 0,
-                    controls: 0,
-                    disablekb: 1,
-                    fs: 0,
-                    iv_load_policy: 3,
-                    loop: 1,
-                    playlist: videoId,
-                    modestbranding: 1,
-                    playsinline: 1,
-                    rel: 0
-                },
-                events: {
-                    onReady: function (event) {
-                        event.target.setVolume(85);
-                        if (pendingPlay || hasEntered) {
-                            if (!isMuted) {
-                                event.target.unMute();
-                                event.target.playVideo();
+                if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+                    if (autoPlayNow) {
+                        ytPlayer.loadVideoById(ytId);
+                    } else {
+                        ytPlayer.cueVideoById(ytId);
+                    }
+                    ytPlayer.setVolume(isMuted ? 0 : 65);
+                } else {
+                    ytPlayer = new YT.Player("yt-bg-player", {
+                        height: "1",
+                        width: "1",
+                        videoId: ytId,
+                        playerVars: {
+                            autoplay: autoPlayNow ? 1 : 0,
+                            controls: 0,
+                            disablekb: 1,
+                            fs: 0,
+                            loop: 1,
+                            playlist: ytId,
+                            modestbranding: 1,
+                            rel: 0
+                        },
+                        events: {
+                            onReady: function (event) {
+                                event.target.setVolume(isMuted ? 0 : 65);
+                                if (autoPlayNow || pendingPlay) {
+                                    event.target.playVideo();
+                                    pendingPlay = false;
+                                }
+                            },
+                            onStateChange: function (event) {
+                                if (event.data === YT.PlayerState.ENDED) {
+                                    event.target.playVideo();
+                                }
                             }
                         }
-                    },
-                    onStateChange: function (event) {
-                        // Garante repetição contínua da faixa completa
-                        if (event.data === YT.PlayerState.ENDED) {
-                            event.target.seekTo(0);
-                            event.target.playVideo();
-                        }
-                    }
+                    });
                 }
-            });
+            } else if (musicUrl) {
+                // Para player do YouTube se existir
+                if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
+                    ytPlayer.stopVideo();
+                }
+
+                if (customAudio.src !== musicUrl) {
+                    customAudio.src = musicUrl;
+                }
+                customAudio.volume = isMuted ? 0 : 0.65;
+                if (autoPlayNow) {
+                    customAudio.play().catch(function () {});
+                }
+            }
         }
 
         // Carrega dados salvos no navegador (se houver)
         function loadProfile() {
             try {
-                const saved = localStorage.getItem("bio_profile_v2");
+                const saved = localStorage.getItem("bio_profile_v3");
                 if (saved) {
                     profileData = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
                 }
@@ -609,6 +639,16 @@
                 console.warn("Erro ao carregar perfil salvo:", e);
             }
             applyProfileToUI();
+        }
+
+        // Upload de arquivo .mp3 local (zero anúncios)
+        function handleLocalAudioUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (localObjectAudioUrl) URL.revokeObjectURL(localObjectAudioUrl);
+            localObjectAudioUrl = URL.createObjectURL(file);
+            document.getElementById("input-music").value = localObjectAudioUrl;
+            showToast(`Áudio "${file.name}" carregado!`);
         }
 
         // Aplica as informações na tela
@@ -649,94 +689,76 @@
                 ytEl.classList.add("hidden");
             }
 
-            // Configura música de fundo (YouTube ou MP3 direto)
-            const ytId = extractYouTubeId(profileData.bgMusicUrl);
-            const audioEl = document.getElementById("custom-audio");
-            if (ytId) {
-                audioEl.pause();
-                audioEl.src = "";
-                if (ytApiReady) initBackgroundMusicPlayer();
-            } else if (profileData.bgMusicUrl) {
-                if (ytPlayer && typeof ytPlayer.stopVideo === "function") ytPlayer.stopVideo();
-                audioEl.src = profileData.bgMusicUrl;
-                if (hasEntered && !isMuted) audioEl.play().catch(() => {});
-            }
+            // Fundo customizado vs Arte padrão da Katana
+            const customBgLayer = document.getElementById("custom-bg-layer");
+            const defaultArtLayer = document.getElementById("default-art-layer");
 
-            // Fundo customizado vs Fundo Katana
-            const bgLayer = document.getElementById("custom-bg-layer");
-            const artLayer = document.getElementById("default-art-layer");
             if (profileData.customBgUrl && profileData.customBgUrl.trim() !== "") {
-                bgLayer.style.backgroundImage = `url('${profileData.customBgUrl}')`;
-                bgLayer.classList.remove("opacity-0");
-                artLayer.classList.add("hidden");
+                customBgLayer.style.backgroundImage = `url('${profileData.customBgUrl}')`;
+                customBgLayer.classList.remove("opacity-0");
+                customBgLayer.classList.add("opacity-45");
+                defaultArtLayer.classList.add("hidden");
             } else {
-                bgLayer.classList.add("opacity-0");
-                artLayer.classList.remove("hidden");
+                customBgLayer.classList.add("opacity-0");
+                customBgLayer.classList.remove("opacity-45");
+                defaultArtLayer.classList.remove("hidden");
             }
+
+            // Atualiza música
+            setupBackgroundMusic(profileData.bgMusicUrl, hasEntered && !isMuted);
         }
 
-        // Contador de visualizações realista
-        function updateViewCounter() {
-            try {
-                let views = parseInt(localStorage.getItem("bio_views_v1") || "16", 10);
-                if (isNaN(views)) views = 16;
-                views += 1;
-                localStorage.setItem("bio_views_v1", views.toString());
-                document.getElementById("view-counter").textContent = views;
-            } catch (e) {
-                document.getElementById("view-counter").textContent = "16";
-            }
-        }
-
-        // Tela de entrada ("click to enter...") — dispara a música inteira imediatamente
+        // Entrada ao clicar em "click to enter..."
         function enterSite() {
+            if (hasEntered) return;
             hasEntered = true;
-            const overlay = document.getElementById("entry-screen");
-            overlay.classList.add("hidden-overlay");
 
+            const entryScreen = document.getElementById("entry-screen");
+            entryScreen.classList.add("hidden-overlay");
+
+            // Inicia música de fundo
+            const customAudio = document.getElementById("custom-audio");
             const ytId = extractYouTubeId(profileData.bgMusicUrl);
-            const audioEl = document.getElementById("custom-audio");
 
             if (ytId) {
-                pendingPlay = true;
                 if (ytPlayer && typeof ytPlayer.playVideo === "function") {
-                    ytPlayer.unMute();
-                    ytPlayer.setVolume(85);
+                    ytPlayer.setVolume(isMuted ? 0 : 65);
                     ytPlayer.playVideo();
+                } else {
+                    pendingPlay = true;
                 }
-            } else if (profileData.bgMusicUrl) {
-                audioEl.volume = 0.85;
-                audioEl.play().catch(() => {});
+            } else if (customAudio.src) {
+                customAudio.volume = isMuted ? 0 : 0.65;
+                customAudio.play().catch(function () {});
             }
+
+            incrementViews();
         }
 
-        // Botão de volume no canto superior esquerdo (muta / desmuta a música de fundo)
+        // Alterna Mudo / Som no botão do canto superior esquerdo
         function toggleAudio() {
             isMuted = !isMuted;
             const icon = document.getElementById("audio-icon");
+            const customAudio = document.getElementById("custom-audio");
+            const ytId = extractYouTubeId(profileData.bgMusicUrl);
+
             icon.setAttribute("data-lucide", isMuted ? "volume-x" : "volume-2");
             lucide.createIcons();
 
-            const ytId = extractYouTubeId(profileData.bgMusicUrl);
-            const audioEl = document.getElementById("custom-audio");
-
-            if (ytId && ytPlayer && typeof ytPlayer.mute === "function") {
-                if (isMuted) {
-                    ytPlayer.mute();
-                } else {
-                    ytPlayer.unMute();
-                    ytPlayer.setVolume(85);
+            if (ytId && ytPlayer && typeof ytPlayer.setVolume === "function") {
+                ytPlayer.setVolume(isMuted ? 0 : 65);
+                if (!isMuted && hasEntered) {
                     ytPlayer.playVideo();
                 }
-            } else if (audioEl && audioEl.src) {
-                audioEl.muted = isMuted;
-                if (!isMuted && audioEl.paused) {
-                    audioEl.play().catch(() => {});
+            } else if (customAudio.src) {
+                customAudio.muted = isMuted;
+                if (!isMuted && hasEntered) {
+                    customAudio.play().catch(function () {});
                 }
             }
         }
 
-        // Copiar usuário do Discord
+        // Copia usuário do Discord ao clicar no card
         function copyDiscordUser() {
             const text = profileData.discordUsername;
             const tempInput = document.createElement("textarea");
@@ -745,23 +767,39 @@
             tempInput.select();
             try {
                 document.execCommand("copy");
-                showToast(`Usuário "${text}" copiado!`);
+                showToast(`Discord "${text}" copiado!`);
             } catch (err) {
-                showToast(`Discord: ${text}`);
+                showToast("Não foi possível copiar.");
             }
             document.body.removeChild(tempInput);
         }
 
-        // Toast notification
-        let toastTimeout = null;
+        // Notificação flutuante
+        let toastTimeout;
         function showToast(msg) {
             const toast = document.getElementById("toast");
             toast.textContent = msg;
             toast.classList.remove("opacity-0", "translate-y-2");
+            toast.classList.add("opacity-100", "translate-y-0");
+
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.add("opacity-0", "translate-y-2");
-            }, 2600);
+                toast.classList.remove("opacity-100", "translate-y-0");
+            }, 2400);
+        }
+
+        // Contador de visualizações persistente
+        function initViews() {
+            let views = parseInt(localStorage.getItem("bio_views_count") || "16", 10);
+            document.getElementById("view-counter").textContent = views;
+        }
+
+        function incrementViews() {
+            let views = parseInt(localStorage.getItem("bio_views_count") || "16", 10);
+            views += 1;
+            localStorage.setItem("bio_views_count", views.toString());
+            document.getElementById("view-counter").textContent = views;
         }
 
         // Modal de Edição
@@ -776,7 +814,7 @@
             document.getElementById("input-ig").value = profileData.instagram;
             document.getElementById("input-tt").value = profileData.tiktok;
             document.getElementById("input-yt").value = profileData.youtube;
-            document.getElementById("input-music").value = profileData.bgMusicUrl || "";
+            document.getElementById("input-music").value = profileData.bgMusicUrl;
             document.getElementById("input-bg").value = profileData.customBgUrl;
 
             const modal = document.getElementById("edit-modal");
@@ -792,14 +830,13 @@
 
         function saveProfile() {
             profileData = {
-                ...profileData,
                 name: document.getElementById("input-name").value.trim() || DEFAULT_CONFIG.name,
-                bio: document.getElementById("input-bio").value.trim(),
+                bio: document.getElementById("input-bio").value.trim() || DEFAULT_CONFIG.bio,
                 avatar: document.getElementById("input-avatar").value.trim() || DEFAULT_CONFIG.avatar,
                 discordAvatar: document.getElementById("input-dc-avatar").value.trim() || DEFAULT_CONFIG.discordAvatar,
                 discordUsername: document.getElementById("input-dc-user").value.trim() || DEFAULT_CONFIG.discordUsername,
-                discordTag: document.getElementById("input-dc-tag").value.trim() || "EUFO",
-                discordActivity: document.getElementById("input-dc-status").value.trim(),
+                discordTag: document.getElementById("input-dc-tag").value.trim() || DEFAULT_CONFIG.discordTag,
+                discordActivity: document.getElementById("input-dc-status").value.trim() || DEFAULT_CONFIG.discordActivity,
                 instagram: document.getElementById("input-ig").value.trim(),
                 tiktok: document.getElementById("input-tt").value.trim(),
                 youtube: document.getElementById("input-yt").value.trim(),
@@ -807,14 +844,14 @@
                 customBgUrl: document.getElementById("input-bg").value.trim()
             };
 
-            localStorage.setItem("bio_profile_v2", JSON.stringify(profileData));
+            localStorage.setItem("bio_profile_v3", JSON.stringify(profileData));
             applyProfileToUI();
             closeEditModal();
             showToast("Perfil atualizado com sucesso!");
         }
 
         function resetProfile() {
-            localStorage.removeItem("bio_profile_v2");
+            localStorage.removeItem("bio_profile_v3");
             profileData = { ...DEFAULT_CONFIG };
             applyProfileToUI();
             closeEditModal();
@@ -833,26 +870,31 @@
                 height = canvas.height = window.innerHeight;
             });
 
-            const flakes = Array.from({ length: 75 }, (_, i) => ({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                r: i % 6 === 0 ? Math.random() * 2.5 + 2.2 : Math.random() * 1.4 + 0.5,
-                speedY: Math.random() * 0.65 + 0.25,
-                speedX: (Math.random() - 0.5) * 0.3,
-                isCrystal: i % 6 === 0,
-                alpha: Math.random() * 0.6 + 0.3
-            }));
+            const particles = [];
+            const count = Math.min(85, Math.floor((width * height) / 14000));
 
-            function drawSnowflake(x, y, r, alpha) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.8 + 0.5,
+                    speedY: Math.random() * 0.65 + 0.2,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    opacity: Math.random() * 0.6 + 0.2,
+                    isSnowflake: Math.random() > 0.82
+                });
+            }
+
+            function drawSnowflake(x, y, size, alpha) {
                 ctx.save();
                 ctx.translate(x, y);
                 ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-                ctx.lineWidth = 1.1;
-                for (let a = 0; a < 3; a++) {
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 3; i++) {
                     ctx.rotate(Math.PI / 3);
                     ctx.beginPath();
-                    ctx.moveTo(-r, 0);
-                    ctx.lineTo(r, 0);
+                    ctx.moveTo(-size, 0);
+                    ctx.lineTo(size, 0);
                     ctx.stroke();
                 }
                 ctx.restore();
@@ -860,7 +902,8 @@
 
             function animate() {
                 ctx.clearRect(0, 0, width, height);
-                for (const p of flakes) {
+
+                for (let p of particles) {
                     p.y += p.speedY;
                     p.x += p.speedX;
 
@@ -871,15 +914,16 @@
                     if (p.x > width + 10) p.x = -10;
                     if (p.x < -10) p.x = width + 10;
 
-                    if (p.isCrystal) {
-                        drawSnowflake(p.x, p.y, p.r, p.alpha);
+                    if (p.isSnowflake) {
+                        drawSnowflake(p.x, p.y, p.r * 2.1, p.opacity);
                     } else {
                         ctx.beginPath();
                         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                        ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
                         ctx.fill();
                     }
                 }
+
                 requestAnimationFrame(animate);
             }
 
@@ -887,12 +931,12 @@
         }
 
         // Inicialização
-        window.onload = function () {
+        window.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
             loadProfile();
-            updateViewCounter();
+            initViews();
             initParticles();
-        };
+        });
     </script>
 </body>
 </html>
