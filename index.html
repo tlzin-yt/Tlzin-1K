@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seu Nome | Bio</title>
+    <title>Tlzin | Bio</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fontes Google: Inter e JetBrains Mono -->
@@ -122,24 +122,12 @@
         .lens-flare-line {
             background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0.03) 75%, transparent 100%);
         }
-
-        /* Custom scrollbar no modal */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0d0d10;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #27272e;
-            border-radius: 3px;
-        }
     </style>
 </head>
 <body class="relative select-none">
 
     <!-- =====================================================================
-         TELA INICIAL ("click to enter...") - IGUAL À SEGUNDA IMAGEM
+         TELA INICIAL ("click to enter...")
     ====================================================================== -->
     <div id="entry-screen" onclick="enterSite()">
         <div class="text-center px-6">
@@ -150,13 +138,12 @@
     </div>
 
     <!-- =====================================================================
-         CANVAS DE PARTÍCULAS (NEVE / ESTRELAS CAINDO & BOKEH)
+         CANVAS DE PARTÍCULAS (NEVE / ESTRELAS CAINDO)
     ====================================================================== -->
     <canvas id="particle-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
 
     <!-- =====================================================================
          CENÁRIO DE FUNDO (KATANA ILUMINADA, FLORES BRANCAS E REFLEXO NA ÁGUA)
-         Você também pode colocar uma imagem/vídeo de fundo via configuração!
     ====================================================================== -->
     <div id="custom-bg-layer" class="fixed inset-0 bg-cover bg-center opacity-0 transition-opacity duration-700 pointer-events-none z-0"></div>
 
@@ -164,7 +151,7 @@
         <!-- Gradiente de profundidade noturna -->
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_78%_48%,rgba(255,255,255,0.06)_0%,rgba(6,6,8,0.96)_58%,#040406_100%)]"></div>
 
-        <!-- Bokeh diagonal sutil igual à imagem -->
+        <!-- Bokeh diagonal sutil -->
         <div class="hidden md:block absolute top-[18%] right-[28%] w-16 h-16 rounded-full bg-white/[0.025] blur-md"></div>
         <div class="hidden md:block absolute top-[24%] right-[35%] w-12 h-12 rounded-full bg-white/[0.02] blur-sm"></div>
         <div class="hidden md:block absolute top-[35%] left-[25%] w-14 h-14 rounded-full bg-white/[0.02] blur-md"></div>
@@ -199,15 +186,10 @@
 
                 <!-- REFLEXO INVERTIDO NA ÁGUA (Parte Inferior) -->
                 <g transform="translate(0, 704) scale(1, -1)" opacity="0.26" style="filter: blur(1.5px);">
-                    <!-- Lâmina refletida -->
                     <path d="M212 352 Q222 230 248 135 L254 137 Q228 232 218 352 Z" fill="url(#reflectionFade)"/>
-                    <!-- Guarda (Tsuba) -->
                     <rect x="235" y="131" width="32" height="5" rx="2" transform="rotate(14 251 133)" fill="#d4d4d8"/>
-                    <!-- Cabo (Tsuka) -->
                     <path d="M249 132 L274 36 L282 38 L257 134 Z" fill="#a1a1aa"/>
-                    <!-- Fita refletida -->
                     <path d="M278 36 Q315 58 310 105 Q300 72 276 44 Z" fill="#d4d4d8"/>
-                    <!-- Flores refletidas -->
                     <g fill="#e4e4e7">
                         <circle cx="195" cy="240" r="24"/>
                         <circle cx="235" cy="260" r="20"/>
@@ -218,22 +200,16 @@
 
                 <!-- PARTE SUPERIOR (KATANA REAL + FLORES BRANCAS BRILHANTES) -->
                 <g class="katana-glow">
-                    <!-- Lâmina curvada fincada na água -->
                     <path d="M212 352 Q222 230 248 135 L254 137 Q228 232 218 352 Z" fill="url(#bladeGrad)"/>
-                    <!-- Guarda (Tsuba) -->
                     <rect x="234" y="131" width="34" height="5.5" rx="2.5" transform="rotate(14 251 133)" fill="#f4f4f5"/>
-                    <!-- Cabo (Tsuka) com detalhes -->
                     <path d="M249 132 L274 36 L282 38 L257 134 Z" fill="#27272a" stroke="#e4e4e7" stroke-width="1.5"/>
-                    <!-- Losangos do cabo -->
                     <path d="M254 120 L260 122 M257 108 L263 110 M260 96 L266 98 M263 84 L269 86 M266 72 L272 74 M269 60 L275 62 M272 48 L278 50" stroke="#ffffff" stroke-width="2"/>
-                    <!-- Fita esvoaçante no topo da katana -->
                     <path d="M278 36 Q320 55 314 108 Q304 74 276 44 Z" fill="#e4e4e7"/>
                     <path d="M278 38 Q306 66 298 102 Q294 74 275 45 Z" fill="#a1a1aa"/>
                 </g>
 
-                <!-- Flores Lunares Brilhantes (Lunar Tears - NieR style) -->
+                <!-- Flores Lunares Brilhantes -->
                 <g class="flower-glow" fill="#ffffff">
-                    <!-- Flor 1 (Superior Esquerda) -->
                     <g transform="translate(194, 232) rotate(-15)">
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(72)"/>
@@ -241,7 +217,6 @@
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(216)"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(288)"/>
                     </g>
-                    <!-- Flor 2 (Meio Direita) -->
                     <g transform="translate(236, 258) rotate(22) scale(0.88)">
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(72)"/>
@@ -249,7 +224,6 @@
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(216)"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(288)"/>
                     </g>
-                    <!-- Flor 3 (Inferior Esquerda) -->
                     <g transform="translate(192, 294) rotate(10) scale(0.84)">
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(72)"/>
@@ -257,7 +231,6 @@
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(216)"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(288)"/>
                     </g>
-                    <!-- Flor 4 (Base Direita) -->
                     <g transform="translate(232, 310) rotate(-25) scale(0.76)">
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z"/>
                         <path d="M0,-28 C8,-12 8,-5 0,0 C-8,-5 -8,-12 0,-28 Z" transform="rotate(72)"/>
@@ -271,7 +244,7 @@
     </div>
 
     <!-- =====================================================================
-         CONTROLES SUPERIORES (BOTÃO DE SOM NO CANTO SUPERIOR ESQUERDO + EDITAR)
+         CONTROLE SUPERIOR ESQUERDO (BOTÃO DE SOM)
     ====================================================================== -->
     <div class="fixed top-4 left-4 z-30 flex items-center gap-2">
         <button id="audio-toggle-btn" onclick="toggleAudio()" title="Alternar Som"
@@ -280,17 +253,8 @@
         </button>
     </div>
 
-    <!-- Botão discreto no canto superior direito para personalizar seus dados na hora -->
-    <div class="fixed top-4 right-4 z-30">
-        <button onclick="openEditModal()" title="Personalizar Perfil"
-            class="glass-btn px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs font-medium text-white/60 hover:text-white cursor-pointer">
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Editar Perfil</span>
-        </button>
-    </div>
-
     <!-- =====================================================================
-         CONTEÚDO CENTRAL DO PERFIL (EXATAMENTE COMO NA PRIMEIRA IMAGEM)
+         CONTEÚDO CENTRAL DO PERFIL - TLZIN
     ====================================================================== -->
     <main class="relative z-20 h-full w-full flex flex-col items-center justify-center px-4">
         <div class="w-full max-w-[380px] flex flex-col items-center text-center">
@@ -300,8 +264,8 @@
                 <div class="w-24 h-24 sm:w-[104px] sm:h-[104px] rounded-full overflow-hidden border border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.9)] bg-zinc-900">
                     <img id="display-avatar"
                          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80"
-                         onerror="this.src='https://placehold.co/200x200/111115/ffffff?text=Avatar'"
-                         alt="Avatar"
+                         onerror="this.src='https://placehold.co/200x200/111115/ffffff?text=Tlzin'"
+                         alt="Tlzin"
                          class="w-full h-full object-cover brightness-90 contrast-110 transition-transform duration-500 group-hover:scale-105">
                 </div>
             </div>
@@ -312,8 +276,8 @@
             </h1>
 
             <!-- Bio / Frase -->
-            <p id="display-bio" class="text-xs sm:text-[13.5px] font-medium text-white/90 tracking-wide mb-4">
-               Por trás de cada imagem, uma história que poucos conhecem.
+            <p id="display-bio" class="text-xs sm:text-[13.5px] font-medium text-white/90 tracking-wide mb-4 px-2">
+                Por trás de cada imagem, uma história que poucos conhecem.
             </p>
 
             <!-- Cartão Estilo Discord Presence -->
@@ -327,7 +291,7 @@
                          onerror="this.src='https://placehold.co/100x100/18181b/ffffff?text=DC'"
                          alt="Discord Avatar"
                          class="w-11 h-11 rounded-full object-cover border border-white/10">
-                    <!-- Indicador de Status (Não Perturbe / Online) -->
+                    <!-- Indicador de Status -->
                     <span id="discord-status-dot"
                           class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#f23f43] border-[2.5px] border-[#121215] flex items-center justify-center">
                         <span class="w-1.5 h-[2px] bg-[#121215] rounded-full"></span>
@@ -338,14 +302,14 @@
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="discord-username" class="text-[13px] font-bold text-white truncate">
-                            seuusuario7k
+                            tlzinn.777
                         </span>
                         <!-- Badge estilo Guild Tag / Nitro -->
                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.08] border border-white/10 text-[10px] font-semibold text-white/90 tracking-wider">
                             <svg class="w-2.5 h-2.5 text-indigo-400" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
                             </svg>
-                            <span id="discord-tag">EUFO</span>
+                            <span id="discord-tag">TLZ</span>
                         </span>
                     </div>
                     <p id="discord-activity" class="text-[11px] text-white/55 truncate mt-0.5">
@@ -354,40 +318,40 @@
                 </div>
             </div>
 
-            <!-- Ícones Sociais (Instagram, TikTok, YouTube, Discord) -->
+            <!-- Ícones Sociais (Instagram, TikTok, YouTube no mesmo estilo brilhante) -->
             <div id="social-links-container" class="flex items-center justify-center gap-4 mb-3">
                 <!-- Instagram -->
-                <a id="link-instagram" href="https://instagram.com" target="_blank" rel="noopener noreferrer"
-                   class="text-white icon-glow p-1" aria-label="Instagram">
+                <a id="link-instagram" href="https://www.instagram.com/tulio7259/" target="_blank" rel="noopener noreferrer"
+                   class="text-white icon-glow p-1" aria-label="Instagram" title="Instagram">
                     <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/>
                     </svg>
                 </a>
 
                 <!-- TikTok -->
-                <a id="link-tiktok" href="https://tiktok.com" target="_blank" rel="noopener noreferrer"
-                   class="text-white icon-glow p-1" aria-label="TikTok">
+                <a id="link-tiktok" href="https://www.tiktok.com/@tlzin_5773?lang=pt-BR" target="_blank" rel="noopener noreferrer"
+                   class="text-white icon-glow p-1" aria-label="TikTok" title="TikTok">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/>
                     </svg>
                 </a>
 
-                <!-- YouTube (Opcional, aparece se preenchido) -->
-                <a id="link-youtube" href="" target="_blank" rel="noopener noreferrer"
-                   class="hidden text-white icon-glow p-1" aria-label="YouTube">
+                <!-- YouTube -->
+                <a id="link-youtube" href="https://www.youtube.com/@tlzin5773" target="_blank" rel="noopener noreferrer"
+                   class="text-white icon-glow p-1" aria-label="YouTube" title="YouTube">
                     <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                     </svg>
                 </a>
             </div>
 
-            <!-- Contador de Visualizações (Alinhado à esquerda do bloco como na imagem) -->
+            <!-- Contador de Visualizações (Começa zerado em 0 e salva cada visita) -->
             <div class="w-full max-w-[340px] flex items-center justify-start pl-1">
                 <div class="inline-flex items-center gap-1.5 text-white/85 text-xs font-semibold">
                     <svg class="w-4 h-4 text-white icon-glow" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
                     </svg>
-                    <span id="view-counter">16</span>
+                    <span id="view-counter">0</span>
                 </div>
             </div>
 
@@ -400,142 +364,44 @@
     </div>
 
     <!-- =====================================================================
-         NOTIFICAÇÃO TOAST (EX: "Usuário copiado!")
+         NOTIFICAÇÃO TOAST (EX: "Discord copiado!")
     ====================================================================== -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-card px-4 py-2 rounded-full text-xs font-medium text-white opacity-0 pointer-events-none transition-all duration-300 transform translate-y-2">
         Copiado para a área de transferência!
     </div>
 
-    <!-- =====================================================================
-         MODAL DE PERSONALIZAÇÃO RÁPIDA (PARA VOCÊ EDITAR TUDO FACILMENTE)
-    ====================================================================== -->
-    <div id="edit-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
-        <div class="glass-card bg-[#0d0d11]/95 w-full max-w-md rounded-2xl p-5 border border-white/10 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-white/80"></i>
-                    Personalizar Sua Bio
-                </h2>
-                <button onclick="closeEditModal()" class="text-white/60 hover:text-white p-1">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="space-y-3 text-left text-xs">
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Nome Principal</label>
-                    <input id="input-name" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Bio / Frase</label>
-                    <input id="input-bio" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-white/70 mb-1 font-medium">URL Foto Principal</label>
-                        <input id="input-avatar" type="text" placeholder="https://..." class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                    </div>
-                    <div>
-                        <label class="block text-white/70 mb-1 font-medium">URL Foto Discord</label>
-                        <input id="input-dc-avatar" type="text" placeholder="https://..." class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block text-white/70 mb-1 font-medium">Usuário Discord</label>
-                        <input id="input-dc-user" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                    </div>
-                    <div>
-                        <label class="block text-white/70 mb-1 font-medium">Tag / Badge</label>
-                        <input id="input-dc-tag" type="text" maxlength="6" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Status do Discord</label>
-                    <input id="input-dc-status" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Link do Instagram</label>
-                    <input id="input-ig" type="text" placeholder="https://instagram.com/seuuser" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Link do TikTok</label>
-                    <input id="input-tt" type="text" placeholder="https://tiktok.com/@seuuser" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Link do YouTube (Opcional)</label>
-                    <input id="input-yt" type="text" placeholder="https://youtube.com/@seuuser" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">Música de Fundo (Link do YouTube ou arquivo .mp3)</label>
-                    <input id="input-music" type="text" placeholder="https://www.youtube.com/watch?v=bCNLsi8MwsI" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                    <label class="mt-2 flex items-center justify-center gap-2 w-full bg-white/[0.04] hover:bg-white/[0.08] border border-dashed border-white/15 rounded-lg px-3 py-2 text-white/80 cursor-pointer transition">
-                        <i data-lucide="music" class="w-3.5 h-3.5"></i>
-                        <span>Ou selecionar arquivo .mp3 do seu aparelho (100% sem anúncios)</span>
-                        <input id="input-music-file" type="file" accept="audio/*" onchange="handleLocalAudioUpload(event)" class="hidden">
-                    </label>
-                </div>
-
-                <div>
-                    <label class="block text-white/70 mb-1 font-medium">URL Imagem de Fundo (Opcional - deixe vazio para Katana)</label>
-                    <input id="input-bg" type="text" placeholder="Deixe vazio para usar o fundo da Katana" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-white/30">
-                </div>
-            </div>
-
-            <div class="mt-5 flex items-center justify-between gap-2 pt-3 border-t border-white/10">
-                <button onclick="resetProfile()" class="px-3 py-2 rounded-lg text-xs text-red-400 hover:bg-red-500/10 transition">
-                    Resetar Padrão
-                </button>
-                <div class="flex gap-2">
-                    <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg text-xs bg-white/5 hover:bg-white/10 text-white">
-                        Cancelar
-                    </button>
-                    <button onclick="saveProfile()" class="px-4 py-2 rounded-lg text-xs bg-white text-black font-bold hover:bg-white/90">
-                        Salvar Alterações
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Áudio opcional se você quiser colocar um arquivo .mp3 direto -->
+    <!-- Áudio opcional se quiser usar arquivo .mp3 direto -->
     <audio id="custom-audio" loop preload="auto"></audio>
 
     <script>
         /* =====================================================================
-           CONFIGURAÇÃO PADRÃO (EDITE AQUI PARA DEIXAR FIXO NO SEU SITE)
+           CONFIGURAÇÃO OFICIAL DO PERFIL - TLZIN
         ====================================================================== */
-        const DEFAULT_CONFIG = {
-            name: "SeuNome",
-            bio: "Vivendo momentos e construindo lembranças.",
+        const PROFILE_CONFIG = {
+            name: "Tlzin",
+            bio: "Por trás de cada imagem, uma história que poucos conhecem.",
             avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
             discordAvatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80",
-            discordUsername: "seuusuario7k",
-            discordTag: "EUFO",
+            discordUsername: "tlzinn.777",
+            discordTag: "TLZ",
             discordActivity: "currently doing nothing",
-            instagram: "https://instagram.com",
-            tiktok: "https://tiktok.com",
-            youtube: "",
-            // Versão completa (12:34) sem anúncios ou caminho direto como "musica.mp3"
+            instagram: "https://www.instagram.com/tulio7259/",
+            tiktok: "https://www.tiktok.com/@tlzin_5773?lang=pt-BR",
+            youtube: "https://www.youtube.com/@tlzin5773",
             bgMusicUrl: "https://www.youtube.com/watch?v=bCNLsi8MwsI",
-            customBgUrl: "" // Se colocar uma URL de imagem/gif aqui, substitui a Katana
+            customBgUrl: ""
         };
 
-        let profileData = { ...DEFAULT_CONFIG };
+        // Chaves exclusivas para o contador zerado do Tlzin
+        const LOCAL_VIEWS_KEY = "tlzin_bio_views_v1";
+        const COUNTER_NAMESPACE = "tlzin_bio_page_5773";
+        const COUNTER_KEY = "visits";
+
         let isMuted = false;
         let hasEntered = false;
         let ytPlayer = null;
         let ytApiReady = false;
         let pendingPlay = false;
-        let localObjectAudioUrl = null;
 
         // Carrega API do YouTube IFrame de forma assíncrona
         (function loadYouTubeAPI() {
@@ -548,10 +414,10 @@
         // Callback global exigido pela API do YouTube
         window.onYouTubeIframeAPIReady = function () {
             ytApiReady = true;
-            setupBackgroundMusic(profileData.bgMusicUrl, pendingPlay);
+            setupBackgroundMusic(PROFILE_CONFIG.bgMusicUrl, pendingPlay);
         };
 
-        // Extrai ID do vídeo do YouTube de vários formatos de URL
+        // Extrai ID do vídeo do YouTube
         function extractYouTubeId(url) {
             if (!url || typeof url !== "string") return null;
             const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
@@ -559,13 +425,12 @@
             return match ? match[1] : null;
         }
 
-        // Configura o player de música de fundo (YouTube invisível ou arquivo MP3/Audio direto)
+        // Configura música de fundo
         function setupBackgroundMusic(musicUrl, autoPlayNow) {
             const customAudio = document.getElementById("custom-audio");
             const ytId = extractYouTubeId(musicUrl);
 
             if (ytId) {
-                // Pausa áudio HTML5 caso estivesse ativo
                 customAudio.pause();
                 customAudio.removeAttribute("src");
 
@@ -613,7 +478,6 @@
                     });
                 }
             } else if (musicUrl) {
-                // Para player do YouTube se existir
                 if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
                     ytPlayer.stopVideo();
                 }
@@ -628,73 +492,27 @@
             }
         }
 
-        // Carrega dados salvos no navegador (se houver)
-        function loadProfile() {
-            try {
-                const saved = localStorage.getItem("bio_profile_v3");
-                if (saved) {
-                    profileData = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
-                }
-            } catch (e) {
-                console.warn("Erro ao carregar perfil salvo:", e);
-            }
-            applyProfileToUI();
-        }
-
-        // Upload de arquivo .mp3 local (zero anúncios)
-        function handleLocalAudioUpload(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            if (localObjectAudioUrl) URL.revokeObjectURL(localObjectAudioUrl);
-            localObjectAudioUrl = URL.createObjectURL(file);
-            document.getElementById("input-music").value = localObjectAudioUrl;
-            showToast(`Áudio "${file.name}" carregado!`);
-        }
-
-        // Aplica as informações na tela
+        // Aplica as informações na interface
         function applyProfileToUI() {
-            document.title = `${profileData.name} | Bio`;
-            document.getElementById("display-name").textContent = profileData.name;
-            document.getElementById("display-bio").textContent = profileData.bio;
-            document.getElementById("display-avatar").src = profileData.avatar;
+            document.title = `${PROFILE_CONFIG.name} | Bio`;
+            document.getElementById("display-name").textContent = PROFILE_CONFIG.name;
+            document.getElementById("display-bio").textContent = PROFILE_CONFIG.bio;
+            document.getElementById("display-avatar").src = PROFILE_CONFIG.avatar;
 
-            document.getElementById("discord-avatar").src = profileData.discordAvatar;
-            document.getElementById("discord-username").textContent = profileData.discordUsername;
-            document.getElementById("discord-tag").textContent = profileData.discordTag;
-            document.getElementById("discord-activity").textContent = profileData.discordActivity;
+            document.getElementById("discord-avatar").src = PROFILE_CONFIG.discordAvatar;
+            document.getElementById("discord-username").textContent = PROFILE_CONFIG.discordUsername;
+            document.getElementById("discord-tag").textContent = PROFILE_CONFIG.discordTag;
+            document.getElementById("discord-activity").textContent = PROFILE_CONFIG.discordActivity;
 
-            // Links Sociais
-            const igEl = document.getElementById("link-instagram");
-            const ttEl = document.getElementById("link-tiktok");
-            const ytEl = document.getElementById("link-youtube");
+            document.getElementById("link-instagram").href = PROFILE_CONFIG.instagram;
+            document.getElementById("link-tiktok").href = PROFILE_CONFIG.tiktok;
+            document.getElementById("link-youtube").href = PROFILE_CONFIG.youtube;
 
-            if (profileData.instagram) {
-                igEl.href = profileData.instagram;
-                igEl.classList.remove("hidden");
-            } else {
-                igEl.classList.add("hidden");
-            }
-
-            if (profileData.tiktok) {
-                ttEl.href = profileData.tiktok;
-                ttEl.classList.remove("hidden");
-            } else {
-                ttEl.classList.add("hidden");
-            }
-
-            if (profileData.youtube) {
-                ytEl.href = profileData.youtube;
-                ytEl.classList.remove("hidden");
-            } else {
-                ytEl.classList.add("hidden");
-            }
-
-            // Fundo customizado vs Arte padrão da Katana
             const customBgLayer = document.getElementById("custom-bg-layer");
             const defaultArtLayer = document.getElementById("default-art-layer");
 
-            if (profileData.customBgUrl && profileData.customBgUrl.trim() !== "") {
-                customBgLayer.style.backgroundImage = `url('${profileData.customBgUrl}')`;
+            if (PROFILE_CONFIG.customBgUrl && PROFILE_CONFIG.customBgUrl.trim() !== "") {
+                customBgLayer.style.backgroundImage = `url('${PROFILE_CONFIG.customBgUrl}')`;
                 customBgLayer.classList.remove("opacity-0");
                 customBgLayer.classList.add("opacity-45");
                 defaultArtLayer.classList.add("hidden");
@@ -703,9 +521,6 @@
                 customBgLayer.classList.remove("opacity-45");
                 defaultArtLayer.classList.remove("hidden");
             }
-
-            // Atualiza música
-            setupBackgroundMusic(profileData.bgMusicUrl, hasEntered && !isMuted);
         }
 
         // Entrada ao clicar em "click to enter..."
@@ -716,9 +531,8 @@
             const entryScreen = document.getElementById("entry-screen");
             entryScreen.classList.add("hidden-overlay");
 
-            // Inicia música de fundo
             const customAudio = document.getElementById("custom-audio");
-            const ytId = extractYouTubeId(profileData.bgMusicUrl);
+            const ytId = extractYouTubeId(PROFILE_CONFIG.bgMusicUrl);
 
             if (ytId) {
                 if (ytPlayer && typeof ytPlayer.playVideo === "function") {
@@ -735,12 +549,12 @@
             incrementViews();
         }
 
-        // Alterna Mudo / Som no botão do canto superior esquerdo
+        // Alterna Mudo / Som no botão superior esquerdo
         function toggleAudio() {
             isMuted = !isMuted;
             const icon = document.getElementById("audio-icon");
             const customAudio = document.getElementById("custom-audio");
-            const ytId = extractYouTubeId(profileData.bgMusicUrl);
+            const ytId = extractYouTubeId(PROFILE_CONFIG.bgMusicUrl);
 
             icon.setAttribute("data-lucide", isMuted ? "volume-x" : "volume-2");
             lucide.createIcons();
@@ -760,7 +574,7 @@
 
         // Copia usuário do Discord ao clicar no card
         function copyDiscordUser() {
-            const text = profileData.discordUsername;
+            const text = PROFILE_CONFIG.discordUsername;
             const tempInput = document.createElement("textarea");
             tempInput.value = text;
             document.body.appendChild(tempInput);
@@ -789,73 +603,46 @@
             }, 2400);
         }
 
-        // Contador de visualizações persistente
-        function initViews() {
-            let views = parseInt(localStorage.getItem("bio_views_count") || "16", 10);
-            document.getElementById("view-counter").textContent = views;
+        // Inicializa contador zerado (0) e sincroniza valor salvo
+        async function initViews() {
+            const localViews = parseInt(localStorage.getItem(LOCAL_VIEWS_KEY) || "0", 10);
+            document.getElementById("view-counter").textContent = localViews;
+
+            try {
+                const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.count === "number") {
+                        const synced = Math.max(localViews, data.count);
+                        localStorage.setItem(LOCAL_VIEWS_KEY, synced.toString());
+                        document.getElementById("view-counter").textContent = synced;
+                    }
+                }
+            } catch (e) {
+                // Mantém o contador local salvo caso esteja offline
+            }
         }
 
-        function incrementViews() {
-            let views = parseInt(localStorage.getItem("bio_views_count") || "16", 10);
-            views += 1;
-            localStorage.setItem("bio_views_count", views.toString());
-            document.getElementById("view-counter").textContent = views;
-        }
+        // Incrementa +1 a cada visitante que entra na página e salva
+        async function incrementViews() {
+            let localViews = parseInt(localStorage.getItem(LOCAL_VIEWS_KEY) || "0", 10);
+            localViews += 1;
+            localStorage.setItem(LOCAL_VIEWS_KEY, localViews.toString());
+            document.getElementById("view-counter").textContent = localViews;
 
-        // Modal de Edição
-        function openEditModal() {
-            document.getElementById("input-name").value = profileData.name;
-            document.getElementById("input-bio").value = profileData.bio;
-            document.getElementById("input-avatar").value = profileData.avatar;
-            document.getElementById("input-dc-avatar").value = profileData.discordAvatar;
-            document.getElementById("input-dc-user").value = profileData.discordUsername;
-            document.getElementById("input-dc-tag").value = profileData.discordTag;
-            document.getElementById("input-dc-status").value = profileData.discordActivity;
-            document.getElementById("input-ig").value = profileData.instagram;
-            document.getElementById("input-tt").value = profileData.tiktok;
-            document.getElementById("input-yt").value = profileData.youtube;
-            document.getElementById("input-music").value = profileData.bgMusicUrl;
-            document.getElementById("input-bg").value = profileData.customBgUrl;
-
-            const modal = document.getElementById("edit-modal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        function closeEditModal() {
-            const modal = document.getElementById("edit-modal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-        }
-
-        function saveProfile() {
-            profileData = {
-                name: document.getElementById("input-name").value.trim() || DEFAULT_CONFIG.name,
-                bio: document.getElementById("input-bio").value.trim() || DEFAULT_CONFIG.bio,
-                avatar: document.getElementById("input-avatar").value.trim() || DEFAULT_CONFIG.avatar,
-                discordAvatar: document.getElementById("input-dc-avatar").value.trim() || DEFAULT_CONFIG.discordAvatar,
-                discordUsername: document.getElementById("input-dc-user").value.trim() || DEFAULT_CONFIG.discordUsername,
-                discordTag: document.getElementById("input-dc-tag").value.trim() || DEFAULT_CONFIG.discordTag,
-                discordActivity: document.getElementById("input-dc-status").value.trim() || DEFAULT_CONFIG.discordActivity,
-                instagram: document.getElementById("input-ig").value.trim(),
-                tiktok: document.getElementById("input-tt").value.trim(),
-                youtube: document.getElementById("input-yt").value.trim(),
-                bgMusicUrl: document.getElementById("input-music").value.trim(),
-                customBgUrl: document.getElementById("input-bg").value.trim()
-            };
-
-            localStorage.setItem("bio_profile_v3", JSON.stringify(profileData));
-            applyProfileToUI();
-            closeEditModal();
-            showToast("Perfil atualizado com sucesso!");
-        }
-
-        function resetProfile() {
-            localStorage.removeItem("bio_profile_v3");
-            profileData = { ...DEFAULT_CONFIG };
-            applyProfileToUI();
-            closeEditModal();
-            showToast("Perfil restaurado ao padrão!");
+            try {
+                const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}/up`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.count === "number") {
+                        const synced = Math.max(localViews, data.count);
+                        localStorage.setItem(LOCAL_VIEWS_KEY, synced.toString());
+                        document.getElementById("view-counter").textContent = synced;
+                    }
+                }
+            } catch (e) {
+                // Salvo localmente no navegador
+            }
         }
 
         // Sistema de Partículas (Neve e Estrelas)
@@ -933,7 +720,7 @@
         // Inicialização
         window.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
-            loadProfile();
+            applyProfileToUI();
             initViews();
             initParticles();
         });
